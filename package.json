@@ -1,0 +1,70 @@
+{
+  "name": "@kobzi/gmconfig",
+  "version": "1.0.0",
+  "description": "Lightweight, multi-instance configuration dialog for Tampermonkey userscripts",
+  "author": "Kobzi",
+  "license": "MIT",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "main": "./dist/gmConfig.esm.min.js",
+  "types": "./dist/gmConfig.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/gmConfig.d.ts",
+        "default": "./dist/gmConfig.esm.min.js"
+      }
+    },
+    "./iife": "./dist/gmConfig.iife.min.js",
+    "./lite": {
+      "import": {
+        "types": "./dist/gmConfig.d.ts",
+        "default": "./dist/gmConfig.lite.esm.min.js"
+      }
+    },
+    "./lite/iife": "./dist/gmConfig.lite.iife.min.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && npm run build:css && npm run build:esm && npm run build:iife && npm run build:iife:dev && npm run build:lite:esm && npm run build:lite:iife && npm run build:lite:iife:dev && npm run build:types && npm run build:size",
+    "build:css": "esbuild src/sheet.css --minify | node -e \"let c='';process.stdin.on('data',d=>c+=d);process.stdin.on('end',()=>require('fs').writeFileSync('src/sheet.gen.ts','// AUTO-GENERATED from sheet.css by npm run build:css — do not edit.\\nexport default '+JSON.stringify(c.trim())+';\\n'))\"",
+    "build:esm": "esbuild src/gmConfig.ts --bundle --define:FULL=true --format=esm --target=es2024 --charset=utf8 --minify --outfile=dist/gmConfig.esm.min.js",
+    "build:iife": "esbuild src/gmConfig.iife.ts --bundle --define:FULL=true --format=iife --target=es2024 --charset=utf8 --minify --outfile=dist/gmConfig.iife.min.js --banner:js=\"// gmConfig v1.0.0 | MIT | github.com/Kobzi/gmConfig\" && npx terser dist/gmConfig.iife.min.js -o dist/gmConfig.iife.min.js -c passes=3,unsafe=true,unsafe_arrows=true,unsafe_methods=true,pure_getters=true,ecma=2020 -m --mangle-props regex=/^_/",
+    "build:iife:dev": "esbuild src/gmConfig.iife.ts --bundle --define:FULL=true --format=iife --target=es2024 --charset=utf8 --outfile=dist/gmConfig.iife.js",
+    "build:lite:esm": "esbuild src/gmConfig.ts --bundle --define:FULL=false --format=esm --target=es2024 --charset=utf8 --minify --outfile=dist/gmConfig.lite.esm.min.js",
+    "build:lite:iife": "esbuild src/gmConfig.iife.ts --bundle --define:FULL=false --format=iife --target=es2024 --charset=utf8 --minify --outfile=dist/gmConfig.lite.iife.min.js --banner:js=\"// gmConfig Lite v1.0.0 | MIT | github.com/Kobzi/gmConfig\" && npx terser dist/gmConfig.lite.iife.min.js -o dist/gmConfig.lite.iife.min.js -c passes=3,unsafe=true,unsafe_arrows=true,unsafe_methods=true,pure_getters=true,ecma=2020 -m --mangle-props regex=/^_/",
+    "build:lite:iife:dev": "esbuild src/gmConfig.iife.ts --bundle --define:FULL=false --format=iife --target=es2024 --charset=utf8 --outfile=dist/gmConfig.lite.iife.js",
+    "build:types": "tsc --emitDeclarationOnly && node -e \"['gmConfig.iife.d.ts','sheet.gen.d.ts'].forEach(f=>require('fs').rmSync('dist/'+f,{force:true}))\"",
+    "build:size": "node -e \"const fs=require('fs'),z=require('zlib');for(const f of ['gmConfig.iife.min.js','gmConfig.lite.iife.min.js']){try{const b=fs.readFileSync('dist/'+f);console.log(f+': '+b.length+' B ('+(b.length/1024).toFixed(1)+' KB), gzip '+z.gzipSync(b).length+' B')}catch{}}\"",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "config",
+    "settings",
+    "userscript",
+    "tampermonkey",
+    "violentmonkey",
+    "greasemonkey",
+    "dialog",
+    "GM_config"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kobzi/gmConfig.git"
+  },
+  "homepage": "https://github.com/Kobzi/gmConfig#readme",
+  "bugs": {
+    "url": "https://github.com/Kobzi/gmConfig/issues"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "terser": "^5.37.0",
+    "typescript": "^5.7.0"
+  }
+}

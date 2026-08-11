@@ -1,0 +1,137 @@
+/* gmConfig stylesheet — authored readably; esbuild minifies it at build time (see build:css).
+ *
+ * This sheet is deliberately tiny: the panel leans on native browser behavior instead of
+ * restyling it. What we hand to the UA (do NOT "style over" these):
+ *   • <dialog>            — modal, top-layer stacking, focus trap, backdrop, Esc-to-close
+ *   • color-scheme        — OS-themed dialog background/text + control colors (no bg/color set)
+ *   • accent-color        — native-tinted checkbox / radio / range from --gc-a
+ *   • <details>/<summary> — free disclosure triangle + open/close toggle
+ *   • raw inputs          — native pickers, dropdown arrow, color swatch, date/time UI
+ *   • :focus-visible      — UA decides keyboard-vs-pointer focus; we only recolor the ring
+ * Everything here is therefore just layout (flex/gap/padding) + the accent feature.
+ *
+ * Class legend (gc- = gmConfig prefix):
+ *   p panel/dialog · b body · g group · gi group-inline · rg radio-group · r row
+ *   hd header · f footer · st section-title · sec collapsible-section · mc multicheck-list
+ *   c control · ck checkbox/option-label · tb tab-bar · bp button-primary · ib icon-button
+ *   h hint/description · e error
+ */
+
+/* ── Panel + theming tokens ──────────────────────────────────────────────── */
+.gc-p {
+  color-scheme: light dark;            /* OS light/dark surface + control colors, for free */
+  --gc-a: light-dark(#0a53f8, #4a9eff);/* accent (brighter in dark) — tints controls/tabs/Save */
+  --gc-af: #fff;                       /* accent foreground (Save text); auto-set by setAccent() */
+  --gc-r: 6px;                         /* corner radius */
+  width: clamp(320px, 90%, 460px);
+  padding: 0;
+  border: 0;                           /* drop the UA dialog's default 2px border */
+  border-radius: var(--gc-r);
+  box-shadow: 0 10px 40px #0005;       /* soft elevation in place of the removed border */
+  accent-color: var(--gc-a);
+  font: 14px/1.5 system-ui, sans-serif;/* load-bearing: dialogs/controls don't inherit a nice font */
+}
+
+/* ── Layout scaffolding ──────────────────────────────────────────────────── */
+.gc-p > form, .gc-b, .gc-g, .gc-rg, .gc-sec, .gc-mc { display: flex; flex-direction: column }
+.gc-p [hidden] { display: none !important }  /* depends-hiding: [hidden] must beat the flex rules above */
+/* a section auto-hides once every field directly inside it is depends-hidden — pure CSS, no JS bookkeeping */
+.gc-sec:not(:has(> .gc-g:not([hidden]), > .gc-r > .gc-g:not([hidden]))) { display: none }
+.gc-p > form { max-height: 85dvh }
+.gc-hd, .gc-ck, .gc-f { display: flex; align-items: center; gap: 8px }
+.gc-r, .gc-tb { display: flex; flex-wrap: wrap }
+.gc-hd, .gc-b { padding: 12px 16px }
+.gc-hd, .gc-st { font-weight: 700 }
+.gc-hd, .gc-tb { border-bottom: 1px solid }
+.gc-st, .gc-f { border-top: 1px solid }
+.gc-hd > span { flex: 1 }
+.gc-b, .gc-sec { gap: 10px }
+.gc-b, details[open] > .gc-mc { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
+.gc-g, .gc-rg, .gc-mc { gap: 4px }
+/* field wraps are <fieldset>s (native `disabled` powers depends-hiding) — strip UA chrome */
+.gc-g { border: 0; margin: 0; padding: 0; min-width: 0 }
+.gc-g > label:first-child { font-size: 12px; font-weight: 600; opacity: .8 }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+.gc-c { width: 100%; padding: 5px 8px; font: inherit }
+textarea.gc-c { field-sizing: content; min-height: 2lh; max-height: 40vh }  /* native auto-grow (2024); older engines fall back to rows */
+.gc-c:focus-visible, .gc-tb > button:focus-visible { outline: 2px solid var(--gc-a); outline-offset: 1px }
+.gc-c[type=color] { width: 42px; padding: 2px }
+
+/* ── Hints, section titles, errors ───────────────────────────────────────── */
+.gc-h, .gc-st { font-size: 11px; opacity: .6 }
+.gc-e { font-size: 11px; color: light-dark(#c0392b, #f87171) }
+.gc-st { margin-top: 4px; padding: 6px 0 2px; text-transform: uppercase }
+
+summary.gc-st, summary.gc-c, .gc-tb > button, .gc-ib, .gc-bp { cursor: pointer }
+
+/* ── Multicheck dropdown list ────────────────────────────────────────────── */
+details[open] > .gc-mc { margin-top: 4px; max-height: 200px; padding: 6px 8px; border: 1px solid; border-radius: 4px }
+
+/* ── List (type:"list") — repeatable records ─────────────────────────────── */
+.gc-list, .gc-list-items { display: flex; flex-direction: column; gap: 6px }
+.gc-li { border: 1px solid; border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px }
+.gc-li-h { display: flex; align-items: center; gap: 2px }
+.gc-li-t { flex: 1; font-size: 12px; font-weight: 600; opacity: .7 }
+.gc-li-b { display: flex; flex-direction: column; gap: 5px }
+/* compact controls inside list items (denser than top-level fields) */
+.gc-li-b .gc-g { gap: 1px }
+.gc-li-b .gc-g > label:first-child { font-size: 10px; opacity: .65 }
+.gc-li-b .gc-c { padding: 3px 6px }
+.gc-li-b .gc-r { gap: 8px }
+.gc-li .gc-ib { width: 22px; height: 22px; font-size: 13px }
+.gc-list-add { align-self: flex-start; padding: 3px 10px; border: 1px solid; border-radius: 4px; background: 0 0; font: inherit; cursor: pointer }
+.gc-list-add:disabled { opacity: .4; cursor: not-allowed }
+.gc-bd:hover { background: light-dark(#e74c3c22, #e74c3c44) }
+
+/* ── Inline label (labelPos:"left"/"right") ──────────────────────────────── */
+.gc-gi {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 4px 8px;
+  & > label { flex: 1; min-width: 0 }       /* label stretches, whichever side it sits on */
+  & > .gc-c { width: auto; flex: none; min-width: 90px; line-height: 1.2 }  /* compact inline control (avoid the 1.5 line-height that makes it tall) */
+  & > .gc-c[type=color] { width: 42px; min-width: 42px }  /* keep the color swatch its native size in inline layout */
+  & > .gc-h, & > .gc-e { flex-basis: 100% }
+}
+
+/* ── Side-by-side row ────────────────────────────────────────────────────── */
+.gc-r {
+  gap: 10px;
+  & > .gc-g { flex: 1; min-width: 120px }
+  & > .gc-gb { flex: 0 0 auto }            /* a button field sizes to its label, never stretches to fill the row */
+  & > .gc-h, & > .gc-e { flex-basis: 100% }/* a description lifted into the row spans the full width, on its own line */
+}
+
+/* ── Tab bar ─────────────────────────────────────────────────────────────── */
+.gc-tb {
+  gap: 4px;
+  & > button {
+    padding: 6px 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: 0 0;
+    font: inherit;
+    opacity: .6;
+    &.on { opacity: 1; border-bottom-color: var(--gc-a); font-weight: 600 }
+  }
+}
+
+/* ── Footer + buttons ────────────────────────────────────────────────────── */
+.gc-f { justify-content: flex-end; padding: 10px 16px }
+.gc-bp, .gc-ib { border: 0 }
+.gc-bp { font-weight: 600; color: var(--gc-af); background: var(--gc-a); border-radius: 4px; padding: 5px 14px }
+/* icon button (close ✕, import/export ⇅): round, muted, lights up on hover */
+.gc-ib {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: 0 0;
+  font-size: 15px;
+  opacity: .6;
+  transition: opacity .12s, background .12s;
+  &:hover { opacity: 1; background: light-dark(#0000000f, #ffffff1f) }
+}
