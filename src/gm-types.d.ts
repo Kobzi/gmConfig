@@ -5,9 +5,12 @@
 
 declare const GM_info: { script: { name: string } } | undefined;
 
+// Methods declared non-optional on purpose: the code calls them inside try/catch (a GM
+// without getValue throws TypeError → storage fallback), so optionality would only force
+// pointless `!` noise at every call site while adding zero runtime safety.
 declare const GM: {
-  getValue?: (key: string) => Promise<unknown>;
-  setValue?: (key: string, value: unknown) => Promise<void>;
+  getValue(key: string): Promise<unknown>;
+  setValue(key: string, value: unknown): Promise<void>;
 } | undefined;
 
 declare function GM_setValue(key: string, value: unknown): void;
