@@ -1,7 +1,7 @@
 {
   "name": "@kobzi/gmconfig",
   "version": "1.0.0",
-  "description": "Lightweight, multi-instance configuration dialog for Tampermonkey userscripts",
+  "description": "Modern settings dialog for userscripts, powered by native <dialog>. Auto light/dark, tabs, conditional fields, repeatable lists, async validation, import/export. CSP & Trusted Types safe. Full and Lite builds from a single source.",
   "author": "Kobzi",
   "license": "MIT",
   "publishConfig": { "access": "public" },
